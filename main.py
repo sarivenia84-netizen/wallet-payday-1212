@@ -3,6 +3,7 @@
 ENTRY_LINE = "I hold two limited-edition sneakers a size too small and the shame of a fifteen-minute date; she flexed, I held the box, and we both walked home barefoot."
 
 import os
+import argparse
 
 
 def write_entry(output_dir=None):
@@ -25,12 +26,25 @@ def write_entry(output_dir=None):
         raise ValueError(
             f"Self-check failed: wrote {len(content)} bytes, expected {len(expected)} bytes"
         )
-    return entry_path
+    return entry_path, len(content)
 
 
 def main():
-    write_entry()
+    parser = argparse.ArgumentParser(description="Write make.fun entry line")
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        default=None,
+        help="Override output directory (also overridable via MAKEFUN_OUTPUT_DIR env var)",
+    )
+    args = parser.parse_args()
 
+    output_dir = args.output_dir if args.output_dir else os.environ.get(
+        "MAKEFUN_OUTPUT_DIR", "/output"
+    )
+    entry_path, byte_len = write_entry(output_dir)
+    print(f"Entry written to: {entry_path}")
+    print(f"Byte length written: {byte_len}")
 
 if __name__ == "__main__":
     main()
